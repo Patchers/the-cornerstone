@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE CORNERSTONE — Arena</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Cinzel:wght@500;700&display=swap');
+
+  :root {
+    --bg: #1a1410;
+    --sand: #c9a861;
+    --sand-d: #9c7d44;
+    --stone: #3a322a;
+    --stone-l: #4d4338;
+    --stone-d: #261f19;
+    --blood: #8b2820;
+    --blood-l: #c43a2c;
+    --gold: #e0b44a;
+    --gold-l: #f5d877;
+    --gold-d: #9c7d2c;
+    --steel: #c8ccd2;
+    --green: #6aa84f;
+    --green-d: #4a7635;
+    --txt: #e8dcc0;
+    --txt-dim: #9a8a6a;
+    --line: #4d4338;
+    --flame-1: #f5d877;
+    --flame-2: #e8843a;
+    --flame-3: #c43a2c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { image-rendering: pixelated; }
+
+  body {
+    background: var(--bg);
+    background-image: repeating-linear-gradient(0deg, transparent 0 2px, rgba(0,0,0,0.18) 2px 4px);
+    font-family: 'VT323', monospace;
+    color: var(--txt);
+    padding: 16px 10px 60px;
+    -webkit-font-smoothing: none;
+  }
+
+  .wrap { max-width: 460px; margin: 0 auto; }
+
+  .pixel-border {
+    border: 4px solid var(--stone-l);
+    box-shadow: inset 0 0 0 2px var(--stone-d), 0 0 0 2px var(--bg), 0 4px 0 0 rgba(0,0,0,0.5);
+    background: var(--stone);
+  }
+
+  /* ---------- BANNER ---------- */
+  .banner {
+    text-align: center; padding: 16px 16px 12px;
+    background: linear-gradient(180deg, #2a221a 0%, #1f1812 100%);
+    border-bottom: 4px solid var(--stone-d);
+    position: relative;
+  }
+  .laurel { color: var(--gold); font-size: 11px; letter-spacing: 2px; font-family: 'Press Start 2P', monospace; margin-bottom: 6px; }
+  .title {
+    font-family: 'Press Start 2P', monospace; font-size: 18px; line-height: 1.4; color: var(--gold-l);
+    text-shadow: 2px 2px 0 var(--blood), 4px 4px 0 rgba(0,0,0,0.4); letter-spacing: 1px;
+  }
+  .subtitle { font-size: 17px; color: var(--txt-dim); margin-top: 7px; letter-spacing: 1px; }
+  .sound-toggle {
+    position: absolute; top: 14px; right: 14px;
+    background: var(--stone); border: 2px solid var(--stone-l); color: var(--gold);
+    font-family: 'Press Start 2P', monospace; font-size: 10px; padding: 5px 7px; cursor: pointer;
+  }
+  .sound-toggle.off { color: var(--txt-dim); }
+
+  /* ---------- VERSE TABLET ---------- */
+  .verse {
+    margin: 0; padding: 14px 22px 16px;
+    background:
+      linear-gradient(180deg, #161310 0%, #1f1813 100%);
+    border-bottom: 4px solid var(--stone-d);
+    text-align: center;
+    position: relative;
+  }
+  .verse::before, .verse::after {
+    content: ""; position: absolute; top: 50%; transform: translateY(-50%);
+    width: 18px; height: 18px;
+    background:
+      radial-gradient(circle, var(--gold) 0 4px, var(--gold-d) 4px 7px, transparent 8px);
+  }
+  .verse::before { left: 10px; }
+  .verse::after { right: 10px; }
+  .verse-eyebrow {
+    font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--gold);
+    letter-spacing: 2px; margin-bottom: 8px;
+  }
+  .verse-text {
+    font-family: 'Cinzel', serif; font-weight: 500; font-style: italic;
+    font-size: 16px; line-height: 1.45; color: var(--gold-l);
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.5);
+  }
+  .verse-ref {
+    font-family: 'Cinzel', serif; font-weight: 700; font-size: 12px;
+    color: var(--gold); letter-spacing: 2px; margin-top: 8px; text-transform: uppercase;
+  }
+
+  /* ---------- ARENA ---------- */
+  .arena {
+    position: relative; overflow: hidden;
+    background: linear-gradient(180deg, #221a14 0%, #2e241a 45%, var(--sand-d) 46%, var(--sand) 100%);
+    height: 200px; border-bottom: 4px solid var(--stone-d);
+  }
+  .arches { position: absolute; top: 10px; left: 0; right: 0; height: 70px; display: flex; justify-content: center; gap: 6px; }
+  .arch { width: 30px; height: 56px; background: var(--stone-d); border: 3px solid var(--stone-l); border-radius: 16px 16px 0 0; box-shadow: inset 0 -6px 0 rgba(0,0,0,0.4); }
+  .torch { position: absolute; top: 30px; width: 8px; height: 20px; background: #4a3826; z-index: 3; }
+  .torch::before {
+    content: ""; position: absolute; top: -14px; left: -3px; width: 14px; height: 16px;
+    background: radial-gradient(circle at 50% 60%, var(--gold-l) 0%, var(--blood-l) 60%, transparent 75%);
+    animation: flick 0.4s steps(2) infinite;
+  }
+  .torch.left { left: 14px; } .torch.right { right: 14px; }
+  @keyframes flick { 0%{opacity:0.85; transform: scaleY(1);} 50%{opacity:1; transform: scaleY(1.15);} 100%{opacity:0.9; transform: scaleY(0.95);} }
+  .crowd { position: absolute; top: 64px; left: 0; right: 0; height: 16px; background: repeating-linear-gradient(90deg, #5a4632 0 4px, #6a5238 4px 8px, #4a3826 8px 12px, #7a5e40 12px 16px); opacity: 0.7; border-top: 2px solid var(--stone-d); border-bottom: 3px solid var(--stone-d); }
+  .stage { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; display: flex; align-items: flex-end; justify-content: center; height: 140px; }
+  #gladiator { image-rendering: pixelated; }
+  .dust { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); width: 120px; height: 8px; background: radial-gradient(ellipse, rgba(0,0,0,0.35), transparent 70%); }
+
+  /* ---------- STATUS ---------- */
+  .status { padding: 13px 16px; background: var(--stone); border-bottom: 4px solid var(--stone-d); }
+  .lvl-line { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .rank-name { font-family: 'Press Start 2P', monospace; font-size: 12px; color: var(--gold-l); text-shadow: 1px 1px 0 var(--stone-d); }
+  .lvl-badge { font-family: 'Press Start 2P', monospace; font-size: 10px; color: var(--bg); background: var(--gold); padding: 5px 8px; box-shadow: 2px 2px 0 var(--gold-l) inset, -2px -2px 0 var(--sand-d) inset; }
+  .xp-track { height: 18px; background: var(--stone-d); border: 2px solid var(--stone-l); display: flex; gap: 2px; padding: 2px; overflow: hidden; }
+  .xp-seg { flex: 1; background: var(--stone); transition: background 0.2s; }
+  .xp-seg.on { background: var(--blood-l); box-shadow: inset 0 0 0 1px var(--blood); }
+  .xp-meta { display: flex; justify-content: space-between; margin-top: 6px; font-size: 16px; color: var(--txt-dim); letter-spacing: 1px; }
+  .xp-meta b { color: var(--gold); }
+  .multiplier { color: var(--gold-l); font-family: 'Press Start 2P', monospace; font-size: 9px; }
+
+  .stat-row { display: flex; gap: 8px; margin-top: 11px; }
+  .chip { flex: 1; text-align: center; background: var(--stone-d); border: 2px solid var(--stone-l); padding: 7px 4px; position: relative; }
+  .chip .k { font-size: 9px; color: var(--txt-dim); font-family: 'Press Start 2P', monospace; letter-spacing: 0; }
+  .chip .v { font-size: 22px; color: var(--gold-l); line-height: 1; margin-top: 5px; }
+  .chip .v small { font-size: 13px; color: var(--txt-dim); }
+  .chip.streak-chip { background: linear-gradient(180deg, var(--stone-d) 60%, #3a1a10 100%); }
+  .chip.streak-chip .v { display: flex; align-items: center; justify-content: center; gap: 4px; }
+  #flameCanvas { image-rendering: pixelated; }
+
+  /* ---------- HEATMAP ---------- */
+  .heatmap-wrap {
+    margin-top: 14px;
+    background: var(--stone); border: 3px solid var(--stone-d); padding: 10px 12px;
+    box-shadow: inset 2px 2px 0 var(--stone-l);
+  }
+  .heatmap-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .heatmap-head .lbl { font-family: 'Press Start 2P', monospace; font-size: 9px; color: var(--gold); letter-spacing: 1px; }
+  .heatmap-head .legend { display: flex; gap: 2px; align-items: center; }
+  .heatmap-head .legend span { font-size: 11px; color: var(--txt-dim); }
+  .heatmap-head .legend i { display: inline-block; width: 10px; height: 10px; border: 1px solid var(--stone-d); }
+  .heatmap { display: grid; grid-template-columns: repeat(14, 1fr); gap: 3px; }
+  .hm-cell { aspect-ratio: 1; background: var(--stone-d); border: 1px solid var(--stone-l); }
+  .hm-cell.lvl1 { background: #3a3322; }
+  .hm-cell.lvl2 { background: #5a4a1f; }
+  .hm-cell.lvl3 { background: #8c7028; }
+  .hm-cell.lvl4 { background: var(--gold); border-color: var(--gold-l); }
+  .hm-cell.today { box-shadow: 0 0 0 2px var(--blood-l); }
+  .hm-cell.perfect { background: var(--green); border-color: var(--green-d); box-shadow: inset 0 0 0 1px var(--green-d); }
+
+  /* ---------- QUESTS ---------- */
+  .quests { margin-top: 16px; }
+  .q-head { font-family: 'Press Start 2P', monospace; font-size: 10px; color: var(--gold); letter-spacing: 1px; padding: 0 4px; margin: 14px 0 6px; display: flex; align-items: center; gap: 8px; }
+  .q-head::before { content: "▰"; color: var(--blood-l); }
+  .q-head .ln { flex: 1; height: 3px; background: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 8px); }
+
+  .quest {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--stone); border: 3px solid var(--stone-d);
+    box-shadow: inset 2px 2px 0 var(--stone-l), 0 2px 0 rgba(0,0,0,0.4);
+    padding: 11px 13px; margin-bottom: 7px; cursor: pointer;
+    transition: transform 0.06s; user-select: none;
+  }
+  .quest:active { transform: translateY(2px); }
+  .quest.done { background: #2a3322; border-color: var(--green-d); box-shadow: inset 2px 2px 0 var(--green-d); }
+  .shield { width: 26px; height: 26px; flex-shrink: 0; background: var(--stone-d); border: 2px solid var(--stone-l); display: flex; align-items: center; justify-content: center; }
+  .quest.done .shield { background: var(--green); border-color: var(--green-d); }
+  .shield svg { width: 16px; height: 16px; opacity: 0; }
+  .quest.done .shield svg { opacity: 1; }
+  .q-name { flex: 1; font-size: 18px; line-height: 1.15; letter-spacing: 0.5px; }
+  .quest.done .q-name { color: var(--txt-dim); text-decoration: line-through; text-decoration-color: var(--green-d); }
+  .q-xp { font-family: 'Press Start 2P', monospace; font-size: 9px; color: var(--gold); flex-shrink: 0; background: var(--stone-d); padding: 5px 6px; border: 2px solid var(--gold); }
+  .quest.done .q-xp { color: var(--green); border-color: var(--green); background: #1f2818; }
+
+  /* perfect day banner */
+  .perfect-banner {
+    margin-top: 14px; padding: 14px 16px; text-align: center;
+    background: linear-gradient(180deg, #3a2c10 0%, #2c2010 100%);
+    border: 3px solid var(--gold); position: relative; overflow: hidden;
+  }
+  .perfect-banner .pb-top { font-family: 'Press Start 2P', monospace; font-size: 11px; color: var(--gold-l); letter-spacing: 2px; }
+  .perfect-banner .pb-sub { font-size: 17px; color: var(--gold); margin-top: 5px; letter-spacing: 1px; }
+
+  /* ---------- ACHIEVEMENTS ---------- */
+  .ach-wrap { margin-top: 16px; background: var(--stone); border: 3px solid var(--stone-d); padding: 12px; box-shadow: inset 2px 2px 0 var(--stone-l); }
+  .ach-head { font-family: 'Press Start 2P', monospace; font-size: 10px; color: var(--gold); letter-spacing: 1px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .ach-head .count { color: var(--txt-dim); font-size: 9px; }
+  .ach-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .ach { aspect-ratio: 1; background: var(--stone-d); border: 2px solid var(--stone-l); display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; }
+  .ach .icon { font-size: 18px; filter: grayscale(1) brightness(0.4); }
+  .ach.unlocked { background: linear-gradient(180deg, #3a2c10, #2a1f0c); border-color: var(--gold); }
+  .ach.unlocked .icon { filter: none; }
+  .ach .tip {
+    position: absolute; bottom: 105%; left: 50%; transform: translateX(-50%);
+    background: var(--bg); border: 2px solid var(--gold); padding: 6px 8px;
+    font-size: 13px; white-space: nowrap; pointer-events: none; opacity: 0;
+    z-index: 10; font-family: 'VT323', monospace; color: var(--txt);
+  }
+  .ach:hover .tip, .ach:focus .tip { opacity: 1; }
+
+  /* ---------- FOOTER ---------- */
+  .footer { text-align: center; margin-top: 22px; }
+  .btn { font-family: 'Press Start 2P', monospace; font-size: 10px; color: var(--txt); background: var(--stone); border: 3px solid var(--stone-l); box-shadow: 0 3px 0 var(--stone-d); padding: 11px 18px; cursor: pointer; letter-spacing: 1px; }
+  .btn:active { transform: translateY(3px); box-shadow: none; }
+  .motto { font-size: 21px; color: var(--gold); margin-top: 18px; letter-spacing: 2px; text-shadow: 1px 1px 0 var(--stone-d); }
+
+  /* ---------- TOASTS ---------- */
+  .toast {
+    position: fixed; top: 30px; left: 50%; transform: translateX(-50%) translateY(-200px);
+    background: var(--stone); border: 3px solid var(--gold); padding: 10px 16px;
+    z-index: 90; transition: transform 0.4s cubic-bezier(.2,1.4,.4,1); opacity: 0;
+    font-family: 'Press Start 2P', monospace; font-size: 10px; color: var(--gold-l);
+    box-shadow: 0 4px 0 var(--stone-d), 0 0 20px rgba(224,180,74,0.4);
+    text-align: center; min-width: 200px;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .toast .ts-icon { font-size: 16px; margin-right: 6px; }
+  .toast small { display: block; font-family: 'VT323', monospace; font-size: 15px; color: var(--txt); margin-top: 4px; letter-spacing: 0.5px; }
+
+  /* level up modal */
+  .levelup { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 200; pointer-events: none; opacity: 0; transition: opacity 0.2s; background: rgba(10,8,6,0); }
+  .levelup.show { opacity: 1; background: rgba(10,8,6,0.55); }
+  .levelup-box { text-align: center; padding: 28px 34px; background: var(--stone); border: 4px solid var(--gold); box-shadow: 0 0 0 4px var(--bg), 0 0 30px var(--gold); transform: scale(0.6); transition: transform 0.4s cubic-bezier(.2,1.6,.4,1); }
+  .levelup.show .levelup-box { transform: scale(1); }
+  .levelup .lu-top { font-family:'Press Start 2P'; font-size: 16px; color: var(--gold-l); text-shadow: 2px 2px 0 var(--blood); }
+  .levelup .lu-lvl { font-family:'Press Start 2P'; font-size: 30px; color: var(--gold); margin: 14px 0 10px; }
+  .levelup .lu-rank { font-size: 22px; color: var(--txt); letter-spacing: 1px; }
+  .levelup .lu-sub { font-size: 17px; color: var(--txt-dim); margin-top: 6px; }
+  .spark { position: absolute; width: 6px; height: 6px; background: var(--gold-l); }
+
+  /* combo flash */
+  .combo {
+    position: fixed; right: 24px; top: 50%; transform: translateY(-50%) translateX(150px); opacity: 0;
+    font-family: 'Press Start 2P', monospace; font-size: 22px; color: var(--gold-l);
+    text-shadow: 3px 3px 0 var(--blood), 5px 5px 0 rgba(0,0,0,0.5);
+    transition: transform 0.3s cubic-bezier(.2,1.4,.4,1), opacity 0.3s; z-index: 80;
+    pointer-events: none;
+  }
+  .combo.show { transform: translateY(-50%) translateX(0); opacity: 1; }
+
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .torch::before { animation: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="pixel-border">
+
+    <div class="banner">
+      <button class="sound-toggle" id="soundBtn" title="Toggle sound">♪</button>
+      <div class="laurel">&#9876; SPQR &#9876;</div>
+      <div class="title">THE<br>CORNERSTONE</div>
+      <div class="subtitle">ENTER THE ARENA · DAILY</div>
+    </div>
+
+    <div class="verse">
+      <div class="verse-eyebrow">WORD OF THE DAY</div>
+      <div class="verse-text" id="verseText"></div>
+      <div class="verse-ref" id="verseRef"></div>
+    </div>
+
+    <div class="arena">
+      <div class="arches" id="arches"></div>
+      <div class="torch left"></div>
+      <div class="torch right"></div>
+      <div class="crowd"></div>
+      <div class="stage">
+        <canvas id="gladiator" width="160" height="160" style="width:160px;height:160px;"></canvas>
+      </div>
+      <div class="dust"></div>
+    </div>
+
+    <div class="status">
+      <div class="lvl-line">
+        <span class="rank-name" id="rankName">TIRO</span>
+        <span class="lvl-badge">LVL <span id="lvlNum">1</span></span>
+      </div>
+      <div class="xp-track" id="xpTrack"></div>
+      <div class="xp-meta">
+        <span id="xpText">0 / 10 XP</span>
+        <span><span class="multiplier" id="multText"></span> <b id="needText">10</b> TO NEXT</span>
+      </div>
+      <div class="stat-row">
+        <div class="chip streak-chip">
+          <div class="k">STREAK</div>
+          <div class="v">
+            <canvas id="flameCanvas" width="16" height="20" style="width:16px;height:20px;"></canvas>
+            <span id="streakNum">0</span><small>d</small>
+          </div>
+        </div>
+        <div class="chip"><div class="k">BEST</div><div class="v" id="bestStreak">0<small>d</small></div></div>
+        <div class="chip"><div class="k">TOTAL XP</div><div class="v" id="totalXp">0</div></div>
+        <div class="chip"><div class="k">PERFECT</div><div class="v" id="perfectDays">0</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="heatmap-wrap">
+    <div class="heatmap-head">
+      <span class="lbl">LAST 28 DAYS</span>
+      <span class="legend">
+        <span>less</span>
+        <i style="background:#261f19"></i>
+        <i style="background:#3a3322"></i>
+        <i style="background:#5a4a1f"></i>
+        <i style="background:#8c7028"></i>
+        <i style="background:#e0b44a"></i>
+        <i style="background:#6aa84f"></i>
+        <span>more</span>
+      </span>
+    </div>
+    <div class="heatmap" id="heatmap"></div>
+  </div>
+
+  <div class="quests" id="quests"></div>
+
+  <div id="perfectSlot"></div>
+
+  <div class="ach-wrap">
+    <div class="ach-head">
+      <span>HALL OF HONOR</span>
+      <span class="count" id="achCount">0 / 0</span>
+    </div>
+    <div class="ach-grid" id="achGrid"></div>
+  </div>
+
+  <div class="footer">
+    <button class="btn" id="resetDay">&#8634; RESET DAY</button>
+    <div class="motto">STEADY · PRESENT · BUILDING</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="ts-icon" id="toastIcon">★</span><span id="toastText">Achievement</span><small id="toastSub"></small></div>
+<div class="combo" id="combo">+0 XP</div>
+
+<div class="levelup" id="levelup">
+  <div class="levelup-box">
+    <div class="lu-top">LEVEL UP!</div>
+    <div class="lu-lvl">LVL <span id="luLvl">2</span></div>
+    <div class="lu-rank" id="luRank">MILES</div>
+    <div class="lu-sub">The gladiator grows stronger</div>
+  </div>
+</div>
+
+<script>
+// =========================================================
+// CONFIG
+// =========================================================
+const HABITS = [
+  { g: "DAWN RITES", items: [
+    { id: "pray", name: "Prayer before phone", xp: 3 },
+    { id: "priority", name: "Named my one priority aloud", xp: 1 },
+    { id: "her-am", name: "Served her before asking anything", xp: 3 },
+  ]},
+  { g: "THE HEARTH", items: [
+    { id: "present", name: "Present — phone down, eyes up", xp: 3 },
+    { id: "follow", name: "Kept the small promise I made", xp: 2 },
+    { id: "affirm", name: "Words of affirmation + an act of service", xp: 3 },
+    { id: "evening", name: "Gave her the evening first", xp: 3 },
+  ]},
+  { g: "THE FATHER", items: [
+    { id: "showup", name: "Calm & present — slow to anger", xp: 2 },
+  ]},
+  { g: "OATH · CRAFT · BODY", items: [
+    { id: "devotion", name: "Private devotion / accountability", xp: 2 },
+    { id: "standard", name: "Held the standard — met it first", xp: 2 },
+    { id: "build-people", name: "Built a person in front of me", xp: 2 },
+    { id: "gym", name: "Trained the body", xp: 2 },
+  ]},
+  { g: "THE FORGE (waits its turn)", items: [
+    { id: "brick", name: "Laid one brick — code or property", xp: 2 },
+  ]},
+  { g: "DUSK COUNCIL", items: [
+    { id: "review", name: "Same man everywhere? One win, one mend", xp: 2 },
+  ]},
+];
+
+const RANKS = [
+  { lvl: 1,  name: "TIRO" },
+  { lvl: 2,  name: "MILES" },
+  { lvl: 3,  name: "MURMILLO" },
+  { lvl: 5,  name: "SECUTOR" },
+  { lvl: 7,  name: "RETIARIUS" },
+  { lvl: 10, name: "PROVOCATOR" },
+  { lvl: 14, name: "PRIMUS PALUS" },
+  { lvl: 18, name: "CHAMPION" },
+  { lvl: 24, name: "THE CORNERSTONE" },
+];
+
+const VERSES = [
+  { t: "Husbands, love your wives, just as Christ loved the church and gave himself up for her.", r: "Ephesians 5:25" },
+  { t: "The stone the builders rejected has become the cornerstone.", r: "Psalm 118:22" },
+  { t: "Be on your guard; stand firm in the faith; be courageous; be strong. Do everything in love.", r: "1 Corinthians 16:13-14" },
+  { t: "Start children off on the way they should go, and even when they are old they will not turn from it.", r: "Proverbs 22:6" },
+  { t: "As iron sharpens iron, so one person sharpens another.", r: "Proverbs 27:17" },
+  { t: "Whatever you do, work at it with all your heart, as working for the Lord.", r: "Colossians 3:23" },
+  { t: "Let us not become weary in doing good, for at the proper time we will reap a harvest if we do not give up.", r: "Galatians 6:9" },
+  { t: "Be strong and courageous. Do not be afraid; the Lord your God will be with you wherever you go.", r: "Joshua 1:9" },
+  { t: "Fathers, do not exasperate your children; instead, bring them up in the training and instruction of the Lord.", r: "Ephesians 6:4" },
+  { t: "He who finds a wife finds what is good and receives favor from the Lord.", r: "Proverbs 18:22" },
+  { t: "The steadfast love of the Lord never ceases; his mercies are new every morning.", r: "Lamentations 3:22-23" },
+  { t: "Do not merely listen to the word, and so deceive yourselves. Do what it says.", r: "James 1:22" },
+  { t: "I discipline my body and keep it under control.", r: "1 Corinthians 9:27" },
+  { t: "Like a city whose walls are broken through is a person who lacks self-control.", r: "Proverbs 25:28" },
+  { t: "Commit to the Lord whatever you do, and he will establish your plans.", r: "Proverbs 16:3" },
+  { t: "Husbands, in the same way be considerate as you live with your wives, and treat them with respect.", r: "1 Peter 3:7" },
+  { t: "What does the Lord require of you? To act justly, to love mercy, and to walk humbly with your God.", r: "Micah 6:8" },
+  { t: "I have fought the good fight, I have finished the race, I have kept the faith.", r: "2 Timothy 4:7" },
+  { t: "Husbands, love your wives and do not be harsh with them.", r: "Colossians 3:19" },
+  { t: "In the morning, Lord, you hear my voice; in the morning I lay my requests before you and wait expectantly.", r: "Psalm 5:3" },
+  { t: "Bodily training is of some value, but godliness has value for all things.", r: "1 Timothy 4:8" },
+  { t: "Whatever your hand finds to do, do it with all your might.", r: "Ecclesiastes 9:10" },
+  { t: "I lay in Zion a tested stone, a precious cornerstone for a sure foundation.", r: "Isaiah 28:16" },
+  { t: "Above all else, guard your heart, for everything you do flows from it.", r: "Proverbs 4:23" },
+  { t: "He who is faithful in a very little is also faithful in much.", r: "Luke 16:10" },
+  { t: "As a father has compassion on his children, so the Lord has compassion on those who fear him.", r: "Psalm 103:13" },
+  { t: "Let us run with perseverance the race marked out for us.", r: "Hebrews 12:1" },
+  { t: "The plans of the diligent lead surely to abundance, but everyone who is hasty comes only to poverty.", r: "Proverbs 21:5" },
+  { t: "Two are better than one, because they have a good reward for their toil.", r: "Ecclesiastes 4:9" },
+  { t: "He who began a good work in you will carry it on to completion.", r: "Philippians 1:6" },
+];
+
+const ACHIEVEMENTS = [
+  { id: "first_check",  icon: "⚔",  name: "First Strike",      desc: "Check your first habit" },
+  { id: "first_perfect",icon: "★",  name: "Flawless Victory",  desc: "Complete a perfect day" },
+  { id: "streak_3",     icon: "🜂", name: "Spark",             desc: "3-day streak" },
+  { id: "streak_7",     icon: "♨", name: "Kindling",          desc: "7-day streak" },
+  { id: "streak_14",    icon: "⚜", name: "Blaze",             desc: "14-day streak" },
+  { id: "streak_30",    icon: "☼",  name: "Inferno",           desc: "30-day streak" },
+  { id: "streak_100",   icon: "✪", name: "Eternal Flame",     desc: "100-day streak" },
+  { id: "perfect_7",    icon: "❖", name: "Seven Days Whole",  desc: "7 perfect days total" },
+  { id: "perfect_30",   icon: "❈", name: "Thirty Pillars",    desc: "30 perfect days total" },
+  { id: "rank_5",       icon: "⚒", name: "Secutor's Mantle",  desc: "Reach Level 5" },
+  { id: "rank_10",      icon: "♛", name: "Provocator",        desc: "Reach Level 10" },
+  { id: "rank_18",      icon: "✠", name: "Champion's Laurel", desc: "Reach Level 18" },
+  { id: "xp_100",       icon: "✦", name: "Hundred",           desc: "Earn 100 XP total" },
+  { id: "xp_500",       icon: "✧", name: "Five Hundred",      desc: "Earn 500 XP total" },
+  { id: "xp_1000",      icon: "❂", name: "Millennium",        desc: "Earn 1000 XP total" },
+  { id: "all_groups",   icon: "⛨", name: "Whole Man",         desc: "Check one habit from every group in a day" },
+  { id: "early_riser",  icon: "☀", name: "Dawn Patrol",       desc: "Check a morning habit before 7 AM" },
+  { id: "night_owl",    icon: "☾",  name: "Dusk Council",      desc: "Check the night review after 9 PM" },
+];
+
+function xpForLevel(level) { return 10 + (level - 1) * 6; }
+function rankFor(level) { let r = RANKS[0].name; for (const x of RANKS) if (level >= x.lvl) r = x.name; return r; }
+function streakMultiplier(s) {
+  if (s >= 100) return 1.5;
+  if (s >= 30) return 1.25;
+  if (s >= 7) return 1.1;
+  return 1.0;
+}
+
+let TOTAL_HABITS = 0; HABITS.forEach(g => TOTAL_HABITS += g.items.length);
+
+// =========================================================
+// STATE
+// =========================================================
+const KEY = "cornerstone_arena_v2";
+let state = {
+  totalXp: 0, level: 1, xpInLevel: 0,
+  streak: 0, bestStreak: 0, lastActiveDate: null,
+  today: null, doneToday: {},
+  history: {}, // { "2026-6-10": { done: 5, total: 15, perfect: false, xp: 12 } }
+  perfectDays: 0, perfectToday: false,
+  achievements: [],
+  soundOn: true,
+};
+
+async function load() {
+  try { const v = localStorage.getItem(KEY); if (v) Object.assign(state, JSON.parse(v)); }
+  catch(e){}
+  if (state.totalXp === 0 && !state.today) {
+    try { const old = localStorage.getItem("cornerstone_arena_v1");
+      if (old) { const o = JSON.parse(old);
+        state.totalXp=o.totalXp||0; state.level=o.level||1; state.xpInLevel=o.xpInLevel||0;
+        state.streak=o.streak||0; state.bestStreak=o.streak||0; state.lastActiveDate=o.lastActiveDate||null; }
+    } catch(e){}
+  }
+  rolloverDay();
+}
+async function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){ console.error(e);} }
+
+function todayStr(d){ const dd=d||new Date(); return dd.getFullYear()+"-"+(dd.getMonth()+1)+"-"+dd.getDate(); }
+
+function rolloverDay(){
+  const t = todayStr();
+  if (state.today !== t) {
+    // archive yesterday into history if it existed
+    if (state.today && Object.keys(state.doneToday).length > 0) {
+      let done = 0, xpDay = 0;
+      HABITS.forEach(g => g.items.forEach(it => {
+        if (state.doneToday[it.id]) { done++; xpDay += it.xp; }
+      }));
+      state.history[state.today] = {
+        done, total: TOTAL_HABITS, perfect: state.perfectToday, xp: xpDay
+      };
+    }
+    state.today = t;
+    state.doneToday = {};
+    state.perfectToday = false;
+  }
+}
+
+// =========================================================
+// SOUND
+// =========================================================
+let audioCtx = null;
+function audio() {
+  if (!state.soundOn) return null;
+  try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); return audioCtx; }
+  catch(e) { return null; }
+}
+function tone(freq, dur, type='square', vol=0.04, delay=0) {
+  const ctx = audio(); if (!ctx) return;
+  setTimeout(() => {
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.value = vol;
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start();
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.stop(ctx.currentTime + dur);
+  }, delay);
+}
+const SFX = {
+  check: () => { tone(660, 0.06); tone(880, 0.08, 'square', 0.03, 40); },
+  uncheck: () => tone(330, 0.08, 'sine', 0.03),
+  perfect: () => { tone(523, 0.12); tone(659, 0.12, 'square', 0.04, 120); tone(784, 0.14, 'square', 0.04, 260); tone(1047, 0.2, 'square', 0.05, 420); },
+  levelup: () => { [523, 659, 784, 1047, 1319].forEach((f,i) => tone(f, 0.14, 'square', 0.05, i*90)); },
+  achievement: () => { tone(880, 0.1); tone(1108, 0.12, 'square', 0.04, 90); },
+  streak: () => { tone(440, 0.08); tone(660, 0.1, 'square', 0.04, 80); },
+};
+
+// =========================================================
+// XP
+// =========================================================
+let pendingLevelUps = [];
+function addXp(a){
+  state.totalXp += a; state.xpInLevel += a;
+  while (state.xpInLevel >= xpForLevel(state.level)) {
+    state.xpInLevel -= xpForLevel(state.level); state.level++;
+    pendingLevelUps.push(state.level);
+  }
+}
+function removeXp(a){
+  state.totalXp = Math.max(0, state.totalXp - a); state.xpInLevel -= a;
+  while (state.xpInLevel < 0 && state.level > 1) { state.level--; state.xpInLevel += xpForLevel(state.level); }
+  if (state.level === 1 && state.xpInLevel < 0) state.xpInLevel = 0;
+}
+
+function recalcStreak(){
+  const anyDone = Object.keys(state.doneToday).length > 0;
+  const t = todayStr();
+  if (anyDone) {
+    if (state.lastActiveDate !== t) {
+      const y = new Date(); y.setDate(y.getDate()-1);
+      const yStr = todayStr(y);
+      state.streak = (state.lastActiveDate === yStr) ? state.streak + 1 : 1;
+      state.lastActiveDate = t;
+      if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+      // streak milestone toasts
+      [3,7,14,30,60,100,365].forEach(m => {
+        if (state.streak === m) { showToast("🔥", `${m}-DAY STREAK`, "The fire grows."); SFX.streak(); }
+      });
+    }
+  } else {
+    if (state.lastActiveDate === t) {
+      state.streak = Math.max(0, state.streak - 1); state.lastActiveDate = null;
+    }
+  }
+}
+
+// =========================================================
+// ACHIEVEMENTS
+// =========================================================
+function unlock(id) {
+  if (state.achievements.includes(id)) return;
+  state.achievements.push(id);
+  const a = ACHIEVEMENTS.find(x => x.id === id);
+  if (a) { showToast(a.icon, a.name, a.desc); SFX.achievement(); }
+}
+function checkAchievements() {
+  const checkedCount = Object.keys(state.doneToday).length;
+  if (checkedCount >= 1) unlock("first_check");
+  if (state.perfectToday) unlock("first_perfect");
+  if (state.streak >= 3) unlock("streak_3");
+  if (state.streak >= 7) unlock("streak_7");
+  if (state.streak >= 14) unlock("streak_14");
+  if (state.streak >= 30) unlock("streak_30");
+  if (state.streak >= 100) unlock("streak_100");
+  if (state.perfectDays >= 7) unlock("perfect_7");
+  if (state.perfectDays >= 30) unlock("perfect_30");
+  if (state.level >= 5) unlock("rank_5");
+  if (state.level >= 10) unlock("rank_10");
+  if (state.level >= 18) unlock("rank_18");
+  if (state.totalXp >= 100) unlock("xp_100");
+  if (state.totalXp >= 500) unlock("xp_500");
+  if (state.totalXp >= 1000) unlock("xp_1000");
+  // all groups
+  const groupsCovered = HABITS.every(g => g.items.some(it => state.doneToday[it.id]));
+  if (groupsCovered) unlock("all_groups");
+  // time-based
+  const h = new Date().getHours();
+  const morningIds = HABITS[0].items.map(i => i.id);
+  if (h < 7 && morningIds.some(i => state.doneToday[i])) unlock("early_riser");
+  if (h >= 21 && state.doneToday["review"]) unlock("night_owl");
+}
+
+// =========================================================
+// PIXEL FLAME (next to streak)
+// =========================================================
+function drawFlame() {
+  const c = document.getElementById("flameCanvas");
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0,0,16,20);
+  ctx.imageSmoothingEnabled = false;
+
+  const s = state.streak;
+  if (s <= 0) {
+    // ash
+    ctx.fillStyle = "#5a5048";
+    [[6,18],[7,18],[8,18],[9,18],[7,17],[8,17]].forEach(([x,y]) => ctx.fillRect(x,y,1,1));
+    return;
+  }
+
+  const tier = s >= 100 ? 5 : s >= 30 ? 4 : s >= 14 ? 3 : s >= 7 ? 2 : s >= 3 ? 1 : 0;
+  const px = (x,y,col) => { ctx.fillStyle = col; ctx.fillRect(x, y, 1, 1); };
+
+  // base ember
+  px(7,18,"#4a2a18"); px(8,18,"#4a2a18"); px(7,19,"#2a1810"); px(8,19,"#2a1810");
+
+  // flame layers — outer red, mid orange, inner yellow, core white
+  const outer = tier >= 4 ? "#3a6ad8" : "#8b2820";
+  const mid   = tier >= 4 ? "#5a9adc" : "#e8843a";
+  const inner = tier >= 4 ? "#a8d4f0" : "#f5d877";
+  const core  = "#fff8d0";
+
+  // tier 0: tiny ember flame
+  if (tier === 0) {
+    px(7,16,mid); px(8,16,mid); px(7,17,outer); px(8,17,outer);
+    px(8,15,inner);
+    return;
+  }
+
+  // small flame body
+  // outer shape
+  const shape = [
+    [7,17],[8,17],[6,16],[7,16],[8,16],[9,16],
+    [6,15],[7,15],[8,15],[9,15],
+    [7,14],[8,14],
+  ];
+  shape.forEach(([x,y]) => px(x,y,outer));
+
+  // mid
+  [[7,15],[8,15],[7,16],[8,16],[7,14]].forEach(([x,y]) => px(x,y,mid));
+
+  // inner
+  [[7,15],[8,15]].forEach(([x,y]) => px(x,y,inner));
+
+  // taller / wider per tier
+  if (tier >= 2) {
+    [[6,14],[9,14],[7,13],[8,13],[8,12]].forEach(([x,y]) => px(x,y,outer));
+    [[7,14],[8,14],[7,13]].forEach(([x,y]) => px(x,y,mid));
+    px(8,13,inner); px(8,12,inner);
+  }
+  if (tier >= 3) {
+    [[6,13],[9,13],[7,11],[8,11]].forEach(([x,y]) => px(x,y,outer));
+    [[8,12],[7,12]].forEach(([x,y]) => px(x,y,mid));
+    px(8,11,inner);
+    px(7,16,core); px(8,16,core);
+  }
+  if (tier >= 4) {
+    [[7,10],[8,10],[6,11],[9,11]].forEach(([x,y]) => px(x,y,outer));
+    [[8,11],[7,11]].forEach(([x,y]) => px(x,y,mid));
+    px(8,10,inner);
+  }
+  if (tier >= 5) {
+    // sparks
+    [[5,12,outer],[10,12,outer],[5,9,mid],[10,9,mid],[8,8,inner],[7,7,core]].forEach(([x,y,c]) => px(x,y,c));
+  }
+}
+
+// =========================================================
+// PIXEL GLADIATOR (unchanged from prior version)
+// =========================================================
+function drawGladiator() {
+  const c = document.getElementById("gladiator");
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0,0,160,160);
+  ctx.imageSmoothingEnabled = false;
+
+  const lvl = state.level;
+  const tier = lvl>=24?6 : lvl>=18?5 : lvl>=14?4 : lvl>=10?3 : lvl>=7?2 : lvl>=3?1 : 0;
+  const P = 8;
+  const ox = 4, oy = 4 - Math.min(tier,2);
+  const set = (x,y,col) => { ctx.fillStyle = col; ctx.fillRect((ox+x)*P, (oy+y)*P, P, P); };
+
+  const skin="#d8a07a", skinD="#b97f58", skinS="#e8b894";
+  const bronze = ["#8a6a3a","#9a7740","#b08a48","#c49a52","#d8b24a","#e6c45a","#f0d070"][tier];
+  const bronzeD= ["#5c4626","#6a522c","#7a5e34","#8a6a3a","#9c7d44","#a8893f","#b89a4a"][tier];
+  const leather="#5a3d28", leatherD="#3e2a1b";
+  const cloth="#8b2820", clothD="#6a1d18";
+  const cape="#7a1f1f", capeL="#9c2828";
+  const gold="#e0b44a", goldL="#f5d877";
+  const steel="#c8ccd2", steelL="#e8ecf0";
+  const plume="#c43a2c";
+
+  if (tier>=2) {
+    for(let y=4;y<=13;y++) for(let x=4;x<=12;x++) {
+      const edge = (x===4||x===12);
+      if (edge && y<6) continue;
+      if (y>11 && (x>5 && x<11)) continue;
+      set(x,y, ((x+y)%2===0) ? cape : capeL);
+    }
+  }
+
+  for(let y=1;y<=3;y++) for(let x=7;x<=10;x++) set(x,y, skin);
+  set(7,3,skinD); set(10,3,skinD); set(8,1,skinS); set(9,1,skinS);
+  set(8,2,"#2a1810"); set(9,2,"#2a1810");
+
+  if (tier>=1) {
+    for(let x=6;x<=11;x++) set(x,0,bronze);
+    set(6,1,bronzeD); set(11,1,bronzeD);
+    set(7,0,goldL); set(10,0,bronze);
+    set(6,2,bronzeD); set(11,2,bronzeD);
+    set(7,1,skin); set(8,1,skin); set(9,1,skin); set(10,1,skin);
+    for(let x=6;x<=11;x++) set(x,0,bronze);
+    set(6,1,bronzeD); set(11,1,bronzeD);
+  }
+  if (tier>=2) { set(8,-1,plume); set(9,-1,plume); }
+  if (tier>=4) { set(8,-2,plume); set(9,-2,"#d8483a"); set(8,-3,"#d8483a"); }
+  if (tier===6) { set(7,-1,gold); set(10,-1,gold); set(8,-4,goldL); set(9,-4,goldL); }
+
+  for(let y=4;y<=8;y++) for(let x=6;x<=10;x++) {
+    if (tier>=2) set(x,y, (x===6||x===10)?bronzeD:bronze);
+    else set(x,y, (x===6||x===10)?clothD:cloth);
+  }
+  if (tier>=3) { set(8,5,goldL); set(8,6,gold); set(8,7,gold); }
+  else { set(7,6,clothD); set(9,6,clothD); }
+  if (tier>=3) { set(6,4,gold); set(10,4,gold); }
+
+  set(6,9,leatherD); set(7,9,leather); set(8,9,gold); set(9,9,leather); set(10,9,leatherD);
+
+  set(5,5,skin); set(11,5,skin); set(5,6,skin); set(11,6,skin);
+  if (tier>=1) { set(5,5,bronzeD); set(11,5,bronzeD); }
+  set(5,7,tier>=2?bronze:skinD); set(11,7,tier>=2?bronze:skinD);
+  set(5,8,skin); set(11,8,skin);
+
+  for(let y=10;y<=12;y++) { set(7,y,leather); set(8,y,leatherD); set(9,y,leather); }
+  if (tier>=2) { set(7,12,bronze); set(9,12,bronze); }
+  set(6,13,leatherD); set(7,13,leatherD); set(9,13,leatherD); set(10,13,leatherD);
+
+  if (tier>=2) {
+    for(let y=5;y<=9;y++) for(let x=2;x<=4;x++) set(x,y, (x===2)?bronzeD : bronze);
+    set(3,7,goldL); set(3,6,gold); set(3,8,gold);
+    if (tier>=4) { set(2,5,gold); set(4,5,gold); set(2,9,gold); set(4,9,gold); }
+  }
+
+  if (tier===0) { set(12,7,"#7a5a32"); set(12,8,"#6a4e2a"); }
+  else if (tier===1) { set(12,5,steel); set(12,6,steelL); set(12,7,steel); set(12,8,gold); set(11,8,gold); }
+  else if (tier===2 || tier===3) {
+    set(13,3,steelL); set(13,4,steel); set(13,5,steel); set(13,6,steel); set(13,7,steel);
+    set(12,8,gold); set(13,8,gold); set(14,8,gold); set(13,9,"#6a4e2a");
+  } else if (tier===4) {
+    for(let y=-1;y<=8;y++) set(14,y, y<=1 ? steel : "#7a5a32");
+    set(13,-1,steelL); set(15,-1,steelL); set(14,-2,steelL);
+  } else {
+    for(let y=1;y<=7;y++) set(13,y, y<=2 ? steelL : steel);
+    set(12,8,goldL); set(13,8,gold); set(14,8,goldL); set(13,9,"#6a4e2a"); set(13,0,steelL);
+    ctx.fillStyle="rgba(245,216,119,0.25)";
+    ctx.fillRect((ox+12)*P,(oy+0)*P,3*P,9*P);
+  }
+}
+
+// =========================================================
+// HEATMAP
+// =========================================================
+function renderHeatmap() {
+  const hm = document.getElementById("heatmap");
+  hm.innerHTML = "";
+  const days = 28;
+  const today = new Date();
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const key = todayStr(d);
+    const cell = document.createElement("div");
+    cell.className = "hm-cell";
+    let info;
+    if (key === todayStr()) {
+      // today
+      let done = Object.keys(state.doneToday).length;
+      info = { done, total: TOTAL_HABITS, perfect: state.perfectToday };
+      cell.classList.add("today");
+    } else {
+      info = state.history[key];
+    }
+    if (info && info.done > 0) {
+      if (info.perfect) cell.classList.add("perfect");
+      else {
+        const pct = info.done / (info.total || TOTAL_HABITS);
+        if (pct >= 0.85) cell.classList.add("lvl4");
+        else if (pct >= 0.6) cell.classList.add("lvl3");
+        else if (pct >= 0.35) cell.classList.add("lvl2");
+        else cell.classList.add("lvl1");
+      }
+    }
+    cell.title = key + (info ? ` — ${info.done}/${info.total || TOTAL_HABITS}` : " — no record");
+    hm.appendChild(cell);
+  }
+}
+
+// =========================================================
+// ACHIEVEMENTS UI
+// =========================================================
+function renderAchievements() {
+  const grid = document.getElementById("achGrid"); grid.innerHTML = "";
+  ACHIEVEMENTS.forEach(a => {
+    const unlocked = state.achievements.includes(a.id);
+    const el = document.createElement("div");
+    el.className = "ach" + (unlocked ? " unlocked" : "");
+    el.setAttribute("tabindex", "0");
+    el.innerHTML = `<span class="icon">${a.icon}</span><span class="tip">${unlocked ? a.name : "???"} — ${unlocked ? a.desc : "locked"}</span>`;
+    grid.appendChild(el);
+  });
+  document.getElementById("achCount").textContent = state.achievements.length + " / " + ACHIEVEMENTS.length;
+}
+
+// =========================================================
+// QUESTS
+// =========================================================
+function buildQuests() {
+  const root = document.getElementById("quests"); root.innerHTML = "";
+  HABITS.forEach(group => {
+    const g = document.createElement("div");
+    g.innerHTML = `<div class="q-head">${group.g}<span class="ln"></span></div>`;
+    group.items.forEach(it => {
+      const done = !!state.doneToday[it.id];
+      const el = document.createElement("div");
+      el.className = "quest" + (done ? " done" : "");
+      el.setAttribute("role","button"); el.setAttribute("tabindex","0");
+      el.innerHTML = `
+        <div class="shield"><svg viewBox="0 0 16 16"><path d="M3 8l3 3 7-7" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="q-name">${it.name}</div>
+        <div class="q-xp">+${it.xp}</div>`;
+      const toggle = () => onToggle(it, el);
+      el.addEventListener("click", toggle);
+      el.addEventListener("keydown", e => { if (e.key===" "||e.key==="Enter") { e.preventDefault(); toggle(); }});
+      g.appendChild(el);
+    });
+    root.appendChild(g);
+  });
+}
+
+// =========================================================
+// TOGGLE / FLOW
+// =========================================================
+let lastCheckTime = 0;
+let comboCount = 0;
+function onToggle(it, el) {
+  const was = !!state.doneToday[it.id];
+  const mult = streakMultiplier(state.streak);
+  if (was) {
+    delete state.doneToday[it.id];
+    const refund = Math.round(it.xp * (state.perfectToday ? 1 : mult));
+    removeXp(refund);
+    el.classList.remove("done");
+    SFX.uncheck();
+    // perfect day undo
+    if (state.perfectToday) {
+      removeXp(5);
+      state.perfectToday = false;
+      state.perfectDays = Math.max(0, state.perfectDays - 1);
+      document.getElementById("perfectSlot").innerHTML = "";
+    }
+  } else {
+    state.doneToday[it.id] = true;
+    const award = Math.round(it.xp * mult);
+    addXp(award);
+    el.classList.add("done");
+    SFX.check();
+    showCombo(award);
+    // combo tracking
+    const now = Date.now();
+    if (now - lastCheckTime < 2500) comboCount++; else comboCount = 1;
+    lastCheckTime = now;
+  }
+
+  recalcStreak();
+  checkPerfectDay();
+  checkAchievements();
+  renderStats(); drawGladiator(); drawFlame(); renderHeatmap(); renderAchievements();
+
+  if (pendingLevelUps.length) { showLevelUp(pendingLevelUps[pendingLevelUps.length-1]); pendingLevelUps = []; }
+  save();
+}
+
+function checkPerfectDay() {
+  let done = 0;
+  HABITS.forEach(g => g.items.forEach(it => { if (state.doneToday[it.id]) done++; }));
+  if (done === TOTAL_HABITS && !state.perfectToday) {
+    state.perfectToday = true;
+    state.perfectDays++;
+    addXp(5); // bonus
+    showPerfectBanner();
+    SFX.perfect();
+    showToast("★", "PERFECT DAY", "+5 XP bonus claimed");
+  }
+}
+
+function showPerfectBanner() {
+  document.getElementById("perfectSlot").innerHTML = `
+    <div class="perfect-banner">
+      <div class="pb-top">★ PERFECT DAY ★</div>
+      <div class="pb-sub">The arena is yours. +5 XP.</div>
+    </div>`;
+}
+
+// =========================================================
+// RENDER
+// =========================================================
+function renderStats() {
+  document.getElementById("lvlNum").textContent = state.level;
+  document.getElementById("rankName").textContent = rankFor(state.level);
+  const need = xpForLevel(state.level);
+  const track = document.getElementById("xpTrack");
+  const SEGS = 10; track.innerHTML = "";
+  const filled = Math.round((state.xpInLevel/need)*SEGS);
+  for (let i=0; i<SEGS; i++) {
+    const s = document.createElement("div"); s.className = "xp-seg" + (i<filled?" on":""); track.appendChild(s);
+  }
+  document.getElementById("xpText").textContent = state.xpInLevel + " / " + need + " XP";
+  document.getElementById("needText").textContent = (need - state.xpInLevel);
+  document.getElementById("streakNum").textContent = state.streak;
+  document.getElementById("bestStreak").innerHTML = state.bestStreak + '<small>d</small>';
+  document.getElementById("totalXp").textContent = state.totalXp;
+  document.getElementById("perfectDays").textContent = state.perfectDays;
+
+  const mult = streakMultiplier(state.streak);
+  document.getElementById("multText").textContent = mult > 1 ? `×${mult}` : "";
+  if (state.perfectToday) showPerfectBanner();
+}
+
+function renderVerse() {
+  const d = new Date();
+  const start = new Date(d.getFullYear(), 0, 0);
+  const day = Math.floor((d - start) / 86400000);
+  const v = VERSES[day % VERSES.length];
+  document.getElementById("verseText").textContent = `"${v.t}"`;
+  document.getElementById("verseRef").textContent = v.r;
+}
+
+// =========================================================
+// TOASTS / EFFECTS
+// =========================================================
+let toastTimer;
+function showToast(icon, text, sub) {
+  document.getElementById("toastIcon").textContent = icon;
+  document.getElementById("toastText").textContent = text;
+  document.getElementById("toastSub").textContent = sub || "";
+  const t = document.getElementById("toast");
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+let comboTimer;
+function showCombo(xp) {
+  const el = document.getElementById("combo");
+  el.textContent = "+" + xp + " XP";
+  el.classList.add("show");
+  clearTimeout(comboTimer);
+  comboTimer = setTimeout(() => el.classList.remove("show"), 700);
+}
+
+let luTimer;
+function showLevelUp(lvl) {
+  document.getElementById("luLvl").textContent = lvl;
+  document.getElementById("luRank").textContent = rankFor(lvl);
+  const box = document.getElementById("levelup");
+  box.classList.add("show");
+  spawnSparks(box);
+  SFX.levelup();
+  if (navigator.vibrate) navigator.vibrate([60, 40, 80]);
+  clearTimeout(luTimer); luTimer = setTimeout(() => box.classList.remove("show"), 2400);
+}
+function spawnSparks(container) {
+  const box = container.querySelector(".levelup-box");
+  for (let i=0; i<16; i++) {
+    const s = document.createElement("div"); s.className = "spark";
+    const cx = box.offsetLeft + box.offsetWidth/2, cy = box.offsetTop + box.offsetHeight/2;
+    s.style.left = cx + "px"; s.style.top = cy + "px";
+    container.appendChild(s);
+    const ang = Math.random()*Math.PI*2, dist = 70 + Math.random()*120;
+    const dx = Math.cos(ang)*dist, dy = Math.sin(ang)*dist;
+    s.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${dx}px,${dy}px)`,opacity:0}],
+      {duration: 700 + Math.random()*500, easing: 'ease-out'});
+    setTimeout(() => s.remove(), 1300);
+  }
+}
+
+// =========================================================
+// CONTROLS
+// =========================================================
+document.getElementById("resetDay").addEventListener("click", () => {
+  let refund = 0;
+  HABITS.forEach(g => g.items.forEach(it => {
+    if (state.doneToday[it.id]) refund += Math.round(it.xp * streakMultiplier(state.streak));
+  }));
+  if (state.perfectToday) { refund += 5; state.perfectToday = false; state.perfectDays = Math.max(0, state.perfectDays - 1); }
+  removeXp(refund);
+  if (state.lastActiveDate === todayStr()) { state.streak = Math.max(0, state.streak - 1); state.lastActiveDate = null; }
+  state.doneToday = {};
+  document.getElementById("perfectSlot").innerHTML = "";
+  renderStats(); drawGladiator(); drawFlame(); buildQuests(); renderHeatmap(); renderAchievements(); save();
+});
+
+document.getElementById("soundBtn").addEventListener("click", () => {
+  state.soundOn = !state.soundOn;
+  document.getElementById("soundBtn").classList.toggle("off", !state.soundOn);
+  document.getElementById("soundBtn").textContent = state.soundOn ? "♪" : "♪̸";
+  if (state.soundOn) tone(660, 0.06);
+  save();
+});
+
+// arches
+(function(){ const a = document.getElementById("arches"); for(let i=0;i<8;i++){ const d = document.createElement("div"); d.className = "arch"; a.appendChild(d);} })();
+
+// =========================================================
+// INIT
+// =========================================================
+(async function(){
+  await load();
+  document.getElementById("soundBtn").classList.toggle("off", !state.soundOn);
+  document.getElementById("soundBtn").textContent = state.soundOn ? "♪" : "♪̸";
+  renderVerse();
+  buildQuests();
+  renderStats();
+  drawGladiator();
+  drawFlame();
+  renderHeatmap();
+  renderAchievements();
+  if (state.perfectToday) showPerfectBanner();
+})();
+</script>
+</body>
+</html>
